@@ -2,21 +2,26 @@ package com.example.projetopa.ui.meudia
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetopa.data.repository.HealthcareRepository
+import com.example.projetopa.data.repository.PerfilRepository
+import com.example.projetopa.data.repository.PlanoRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
-class MeuDiaViewModel(
-    private val repository: HealthcareRepository = HealthcareRepository.instance
+@HiltViewModel
+class MeuDiaViewModel @Inject constructor(
+    private val perfilRepository: PerfilRepository,
+    private val planoRepository: PlanoRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<MeuDiaUiState> = combine(
-        repository.patientProfile,
-        repository.schedule,
-        repository.isAudioSpeaking,
-        repository.isLargeFontEnabled
+        perfilRepository.currentProfileFlow,
+        planoRepository.schedule,
+        perfilRepository.isAudioSpeaking,
+        perfilRepository.isLargeFontEnabled
     ) { profile, schedule, isAudio, isLarge ->
         MeuDiaUiState(
             patientName = profile.name,
@@ -33,14 +38,14 @@ class MeuDiaViewModel(
     )
 
     fun toggleScheduleItem(id: String) {
-        repository.toggleScheduleItem(id)
+        planoRepository.toggleScheduleItem(id)
     }
 
     fun toggleAudio() {
-        repository.toggleAudioReading()
+        perfilRepository.toggleAudioReading()
     }
 
     fun toggleFontScale() {
-        repository.toggleLargeFont()
+        perfilRepository.toggleLargeFont()
     }
 }

@@ -46,7 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.projetopa.data.model.ChatMessage
 import com.example.projetopa.ui.components.MainTopBar
 import com.example.projetopa.ui.theme.Green
@@ -58,7 +58,7 @@ import com.example.projetopa.ui.theme.Page
 
 @Composable
 fun PerguntarScreen(
-    viewModel: PerguntarViewModel = viewModel(),
+    viewModel: PerguntarViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()

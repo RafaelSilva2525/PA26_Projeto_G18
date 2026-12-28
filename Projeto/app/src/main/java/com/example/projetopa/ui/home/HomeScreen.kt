@@ -37,7 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.projetopa.ui.components.MainTopBar
 import com.example.projetopa.ui.components.Tile
 import com.example.projetopa.ui.theme.Green
@@ -52,7 +52,7 @@ import com.example.projetopa.ui.theme.RustSoft
 
 @Composable
 fun HomeScreen(
-    viewModel: HomeViewModel = viewModel(),
+    viewModel: HomeViewModel = hiltViewModel(),
     onNavigateToCuidados: () -> Unit = {},
     onNavigateToMeuDia: () -> Unit = {},
     onNavigateToPerguntar: () -> Unit = {},

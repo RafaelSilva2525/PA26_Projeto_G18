@@ -1,7 +1,11 @@
 package com.example.projetopa.ui.navigation
 
 sealed class Screen(val route: String, val title: String) {
-    object Home : Screen("home", "Início")
+    object ProfileSelect : Screen("profile_select", "Seleção de Perfil")
+    object CreateProfile : Screen("create_profile", "Criar Perfil")
+    object Home : Screen("home", "Início Sénior")
+    object CriancaHome : Screen("crianca_home", "Início Criança")
+    object CuidadorHome : Screen("cuidador_home", "Início Cuidador")
     object Cuidados : Screen("cuidados", "Cuidados")
     object MeuDia : Screen("meu_dia", "O meu dia")
     object Perguntar : Screen("perguntar", "Perguntar")

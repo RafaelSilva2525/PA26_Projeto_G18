@@ -1,7 +1,5 @@
 package com.example.projetopa.data.model
 
-import androidx.compose.ui.graphics.vector.ImageVector
-
 data class PatientProfile(
     val id: String = "1",
     val name: String = "Maria",

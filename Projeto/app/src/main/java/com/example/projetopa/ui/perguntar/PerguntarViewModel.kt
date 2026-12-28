@@ -2,21 +2,26 @@ package com.example.projetopa.ui.perguntar
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetopa.data.repository.HealthcareRepository
+import com.example.projetopa.data.repository.ConteudoRepository
+import com.example.projetopa.data.repository.PerfilRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
-class PerguntarViewModel(
-    private val repository: HealthcareRepository = HealthcareRepository.instance
+@HiltViewModel
+class PerguntarViewModel @Inject constructor(
+    private val perfilRepository: PerfilRepository,
+    private val conteudoRepository: ConteudoRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<PerguntarUiState> = combine(
-        repository.patientProfile,
-        repository.chatMessages,
-        repository.isAudioSpeaking,
-        repository.isLargeFontEnabled
+        perfilRepository.currentProfileFlow,
+        conteudoRepository.chatMessages,
+        perfilRepository.isAudioSpeaking,
+        perfilRepository.isLargeFontEnabled
     ) { profile, messages, isAudio, isLarge ->
         PerguntarUiState(
             patientName = profile.name,
@@ -32,14 +37,14 @@ class PerguntarViewModel(
     )
 
     fun sendMessage(text: String) {
-        repository.sendQuestion(text)
+        conteudoRepository.sendQuestion(text)
     }
 
     fun toggleAudio() {
-        repository.toggleAudioReading()
+        perfilRepository.toggleAudioReading()
     }
 
     fun toggleFontScale() {
-        repository.toggleLargeFont()
+        perfilRepository.toggleLargeFont()
     }
 }

@@ -33,7 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.example.projetopa.data.model.ScheduleItem
 import com.example.projetopa.ui.components.MainTopBar
 import com.example.projetopa.ui.theme.Green
@@ -47,7 +47,7 @@ import com.example.projetopa.ui.theme.RustSoft
 
 @Composable
 fun MeuDiaScreen(
-    viewModel: MeuDiaViewModel = viewModel(),
+    viewModel: MeuDiaViewModel = hiltViewModel(),
     onBackClick: () -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsState()

@@ -2,22 +2,27 @@ package com.example.projetopa.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetopa.data.repository.HealthcareRepository
+import com.example.projetopa.data.repository.PerfilRepository
+import com.example.projetopa.data.repository.PlanoRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
-class HomeViewModel(
-    private val repository: HealthcareRepository = HealthcareRepository.instance
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val perfilRepository: PerfilRepository,
+    private val planoRepository: PlanoRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<HomeUiState> = combine(
-        repository.patientProfile,
-        repository.morningMedication,
-        repository.schedule,
-        repository.isAudioSpeaking,
-        repository.isLargeFontEnabled
+        perfilRepository.currentProfileFlow,
+        planoRepository.morningMedication,
+        planoRepository.schedule,
+        perfilRepository.isAudioSpeaking,
+        perfilRepository.isLargeFontEnabled
     ) { profile, medication, schedule, isAudio, isLarge ->
         val nextAct = schedule.firstOrNull { !it.isCompleted } ?: schedule.firstOrNull()
         HomeUiState(
@@ -40,14 +45,14 @@ class HomeViewModel(
     )
 
     fun confirmMedication() {
-        repository.confirmMorningMedication()
+        planoRepository.confirmMorningMedication()
     }
 
     fun toggleAudio() {
-        repository.toggleAudioReading()
+        perfilRepository.toggleAudioReading()
     }
 
     fun toggleFontScale() {
-        repository.toggleLargeFont()
+        perfilRepository.toggleLargeFont()
     }
 }

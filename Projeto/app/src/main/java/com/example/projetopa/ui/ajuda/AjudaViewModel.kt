@@ -2,15 +2,20 @@ package com.example.projetopa.ui.ajuda
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.projetopa.data.repository.HealthcareRepository
+import com.example.projetopa.data.repository.PerfilRepository
+import com.example.projetopa.data.repository.PlanoRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import javax.inject.Inject
 
-class AjudaViewModel(
-    private val repository: HealthcareRepository = HealthcareRepository.instance
+@HiltViewModel
+class AjudaViewModel @Inject constructor(
+    private val perfilRepository: PerfilRepository,
+    private val planoRepository: PlanoRepository
 ) : ViewModel() {
 
     private val _isAlertSent = MutableStateFlow(false)
@@ -21,11 +26,11 @@ class AjudaViewModel(
     }
 
     val uiState: StateFlow<AjudaUiState> = combine(
-        repository.patientProfile,
-        repository.contacts,
+        perfilRepository.currentProfileFlow,
+        planoRepository.contacts,
         _alertState,
-        repository.isAudioSpeaking,
-        repository.isLargeFontEnabled
+        perfilRepository.isAudioSpeaking,
+        perfilRepository.isLargeFontEnabled
     ) { profile, contacts, alert, isAudio, isLarge ->
         AjudaUiState(
             patientName = profile.name,
@@ -53,10 +58,10 @@ class AjudaViewModel(
     }
 
     fun toggleAudio() {
-        repository.toggleAudioReading()
+        perfilRepository.toggleAudioReading()
     }
 
     fun toggleFontScale() {
-        repository.toggleLargeFont()
+        perfilRepository.toggleLargeFont()
     }
 }
