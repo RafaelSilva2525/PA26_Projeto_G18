@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.projetopa.data.repository.PerfilRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 data class CriancaHomeUiState(
     val childName: String = "Criança",
@@ -19,7 +21,8 @@ data class CriancaHomeUiState(
 
 @HiltViewModel
 class CriancaHomeViewModel @Inject constructor(
-    private val perfilRepository: PerfilRepository
+    private val perfilRepository: PerfilRepository,
+    private val progresso: ProgressoCriancaRepository
 ) : ViewModel() {
 
     val uiState: StateFlow<CriancaHomeUiState> = combine(
@@ -27,20 +30,21 @@ class CriancaHomeViewModel @Inject constructor(
         perfilRepository.isAudioSpeaking,
         perfilRepository.isLargeFontEnabled
     ) { profile, isAudio, isLarge ->
-        CriancaHomeUiState(
-            childName = profile.name,
-            childInitial = profile.initial,
-            isAudioSpeaking = isAudio,
-            isLargeFont = isLarge
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = CriancaHomeUiState()
-    )
+        CriancaHomeUiState(profile.name, profile.initial, isAudio, isLarge)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CriancaHomeUiState())
 
-    fun toggleAudio() {
-        perfilRepository.toggleAudioReading()
+    val concluidos: StateFlow<Set<String>> = combine(
+        perfilRepository.currentProfileFlow,
+        progresso.alteracoes
+    ) { profile, _ ->
+        progresso.concluidos("${profile.id}")
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
+    fun concluir(guiaId: String) {
+        viewModelScope.launch {
+            val profile = perfilRepository.currentProfileFlow.first()
+            progresso.concluir("${profile.id}", guiaId)
+        }
     }
 
     fun toggleFontScale() {
