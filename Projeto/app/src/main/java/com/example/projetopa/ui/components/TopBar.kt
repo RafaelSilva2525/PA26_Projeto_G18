@@ -1,6 +1,7 @@
 package com.example.projetopa.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -44,6 +45,7 @@ fun MainTopBar(
     isLargeFont: Boolean = false,
     onAudioClick: () -> Unit = {},
     onFontClick: () -> Unit = {},
+    onProfileClick: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null
 ) {
     Surface(color = Color.White, border = BorderStroke(1.dp, Line)) {
@@ -67,7 +69,12 @@ fun MainTopBar(
 
             Surface(
                 color = Page,
-                shape = RoundedCornerShape(12.dp)
+                shape = RoundedCornerShape(12.dp),
+                modifier = if (onProfileClick != null) {
+                    Modifier.clickable { onProfileClick() }
+                } else {
+                    Modifier
+                }
             ) {
                 Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Surface(color = GreenSoft, shape = CircleShape, modifier = Modifier.size(32.dp)) {

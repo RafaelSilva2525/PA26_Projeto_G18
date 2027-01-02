@@ -2,9 +2,11 @@ package com.example.projetopa.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.projetopa.ui.ajuda.AjudaScreen
 import com.example.projetopa.ui.crianca.CriancaHomeScreen
 import com.example.projetopa.ui.cuidador.CuidadorHomeScreen
@@ -72,7 +74,9 @@ fun AppNavigation(
 
         composable(Screen.CuidadorHome.route) {
             CuidadorHomeScreen(
-                onChangeProfileClick = { navController.navigate(Screen.ProfileSelect.route) }
+                onChangeProfileClick = { navController.navigate(Screen.ProfileSelect.route) },
+                onPlanoClick = { id -> navController.navigate(Screen.MeuDia.dePerfil(id)) },
+                onGuidesClick = { navController.navigate(Screen.Cuidados.route) }
             )
         }
 
@@ -82,7 +86,15 @@ fun AppNavigation(
             )
         }
 
-        composable(Screen.MeuDia.route) {
+        composable(
+            route = Screen.MeuDia.PATTERN,
+            arguments = listOf(
+                navArgument("perfilId") {
+                    type = NavType.LongType
+                    defaultValue = -1L
+                }
+            )
+        ) {
             MeuDiaScreen(
                 onBackClick = { navController.popBackStack() }
             )

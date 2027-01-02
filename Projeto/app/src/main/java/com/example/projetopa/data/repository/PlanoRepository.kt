@@ -1,6 +1,8 @@
 package com.example.projetopa.data.repository
 
+import com.example.projetopa.data.db.dao.LembreteDao
 import com.example.projetopa.data.db.dao.TarefaPlanoDao
+import com.example.projetopa.data.db.entity.LembreteEntity
 import com.example.projetopa.data.db.entity.TarefaPlanoEntity
 import com.example.projetopa.data.model.CareItem
 import com.example.projetopa.data.model.CaregiverContact
@@ -17,7 +19,8 @@ import kotlinx.coroutines.flow.update
 
 @Singleton
 class PlanoRepository @Inject constructor(
-    private val tarefaPlanoDao: TarefaPlanoDao
+    private val tarefaPlanoDao: TarefaPlanoDao,
+    private val lembreteDao: LembreteDao
 ) {
     private val _morningMedication = MutableStateFlow(
         MedicationItem(
@@ -109,4 +112,7 @@ class PlanoRepository @Inject constructor(
 
     suspend fun saveTarefa(tarefa: TarefaPlanoEntity): Long =
         tarefaPlanoDao.insertTarefa(tarefa)
+
+    fun getLembretesDoDia(perfilId: Long, inicio: Long, fim: Long): Flow<List<LembreteEntity>> =
+        lembreteDao.getLembretesDoPerfil(perfilId, inicio, fim)
 }

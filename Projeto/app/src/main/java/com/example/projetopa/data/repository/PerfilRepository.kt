@@ -32,11 +32,7 @@ class PerfilRepository @Inject constructor(
 
     val activePerfilEntityFlow: Flow<PerfilEntity?> = _selectedPerfilId
         .flatMapLatest { id ->
-            if (id != null) {
-                perfilDao.getPerfilById(id)
-            } else {
-                perfilDao.getFirstPerfil()
-            }
+            if (id != null) perfilDao.getPerfilById(id) else perfilDao.getFirstPerfil()
         }
         .distinctUntilChanged()
 
@@ -51,11 +47,10 @@ class PerfilRepository @Inject constructor(
         .map { entity ->
             if (entity != null) {
                 val firstName = entity.nome.split(" ").firstOrNull().orEmpty()
-                val initialChar = firstName.take(1).uppercase()
                 PatientProfile(
                     id = entity.id.toString(),
                     name = firstName,
-                    initial = initialChar,
+                    initial = firstName.take(1).uppercase(),
                     greetingName = firstName
                 )
             } else {
@@ -78,6 +73,25 @@ class PerfilRepository @Inject constructor(
         val insertedId = perfilDao.insertPerfil(newEntity)
         _selectedPerfilId.value = insertedId
         return insertedId
+    }
+
+    fun utentesDoCuidador(cuidadorId: Long): Flow<List<PerfilEntity>> =
+        perfilDao.getUtentesDoCuidador(cuidadorId)
+
+    /** Cria um utente ligado ao cuidador, sem mudar o perfil ativo. */
+    suspend fun criarUtente(nome: String, cuidadorId: Long): Long =
+        perfilDao.insertPerfil(
+            PerfilEntity(nome = nome, tipo = TipoPerfil.UTENTE, cuidadorId = cuidadorId)
+        )
+
+    suspend fun associarUtente(utenteId: Long, cuidadorId: Long) {
+        val utente = perfilDao.getPerfilByIdSync(utenteId) ?: return
+        perfilDao.updatePerfil(utente.copy(cuidadorId = cuidadorId))
+    }
+
+    suspend fun definirAltoContraste(perfilId: Long, ativo: Boolean) {
+        val perfil = perfilDao.getPerfilByIdSync(perfilId) ?: return
+        perfilDao.updatePerfil(perfil.copy(altoContraste = ativo))
     }
 
     fun toggleAudioReading() {

@@ -30,4 +30,7 @@ interface PerfilDao {
 
     @Query("SELECT * FROM perfil ORDER BY id DESC")
     fun getAllPerfis(): Flow<List<PerfilEntity>>
+
+    @Query("SELECT * FROM perfil WHERE cuidadorId = :cuidadorId ORDER BY nome")
+    fun getUtentesDoCuidador(cuidadorId: Long): Flow<List<PerfilEntity>>
 }

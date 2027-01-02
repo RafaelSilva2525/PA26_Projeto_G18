@@ -14,4 +14,12 @@ interface LembreteDao {
 
     @Query("SELECT * FROM lembrete WHERE tarefaId = :tarefaId")
     fun getLembretesForTarefa(tarefaId: Long): Flow<List<LembreteEntity>>
+
+    @Query(
+        "SELECT lembrete.* FROM lembrete " +
+                "INNER JOIN tarefa_plano ON tarefa_plano.id = lembrete.tarefaId " +
+                "WHERE tarefa_plano.perfilId = :perfilId " +
+                "AND lembrete.dataHora >= :inicio AND lembrete.dataHora < :fim"
+    )
+    fun getLembretesDoPerfil(perfilId: Long, inicio: Long, fim: Long): Flow<List<LembreteEntity>>
 }
